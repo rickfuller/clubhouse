@@ -1,3 +1,8 @@
+
+import { createClient } from "@/utils/supabase/server";
+
+export const instant = false;
+
 const events = [
   { date: "15", month: "DEC", name: "Holiday Member Dinner", detail: "6:00 PM · Main Dining Room", type: "Dining" },
   { date: "18", month: "DEC", name: "Men's Golf League", detail: "9:00 AM · Golf Course", type: "Golf" },
@@ -21,7 +26,17 @@ const navigation = [
   "Settings",
 ];
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+
+  const { data: club, error } = await supabase
+    .from("clubs")
+    .select("name")
+    .eq("slug", "demo-country-club")
+    .single();
+
+  const clubName = club?.name ?? "Clubhouse Demo";
+  
   return (
     <main className="min-h-screen bg-[#f5f6f3] text-[#24342c] md:flex">
       <aside className="w-full bg-[#183b2d] p-6 text-white md:min-h-screen md:w-64">
@@ -39,7 +54,7 @@ export default function Home() {
         </nav>
         <div className="mt-12 border-t border-white/15 pt-5 text-xs text-emerald-200">
           DEVELOPMENT PREVIEW<br />
-          <span className="mt-2 inline-block text-white">Demo Country Club</span>
+          <span className="mt-2 inline-block text-white">{clubName}</span>
         </div>
       </aside>
 
@@ -51,9 +66,16 @@ export default function Home() {
             <p className="mt-2 text-sm text-gray-500">Here's what's happening at your club today.</p>
           </div>
           <div className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm shadow-sm">
-            Demo Country Club
+            {clubName}
           </div>
         </header>
+
+        {error && (
+  <div className="mb-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+    <strong>Supabase Error:</strong> {error.message}
+    <div className="mt-2">Code: {error.code}</div>
+  </div>
+)}
 
         <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
@@ -115,7 +137,7 @@ export default function Home() {
         <div className="mt-6 rounded-xl bg-[#e8efe8] p-5">
           <div className="font-semibold text-[#244b36]">Welcome to Clubhouse</div>
           <p className="mt-1 text-sm text-[#526b59]">
-            Your club's management workspace. This is a visual prototype using sample information, not live member or club data.
+            Your club's management workspace. Club identity is now retrieved from your Supabase database. Other dashboard information is still sample data.
           </p>
         </div>
 
